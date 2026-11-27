@@ -17,6 +17,30 @@ body.pagina-chatbot main.ventana-chat {
     box-shadow: 0 18px 42px rgba(15, 23, 42, 0.12);
 }
 
+body.pagina-chatbot nav {
+    gap: 0;
+}
+
+body.pagina-chatbot nav .volver-dashboard {
+    display: inline-flex;
+    flex: 0 0 3rem;
+    justify-content: center;
+    width: 3rem;
+    height: 2.6rem;
+    color: var(--titulos);
+    transition: color 0.18s ease;
+}
+
+body.pagina-chatbot nav .volver-dashboard svg {
+    width: 1.84rem;
+    height: 1.4rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+}
+
 .encabezado-chat {
     display: flex;
     align-items: center;
