@@ -61,11 +61,13 @@ $$('.tools button').forEach(b=>b.addEventListener('click',()=>{
   $('toolNote').textContent=b.dataset.n;
 }));
 
-$$('.tile').forEach(t=>t.addEventListener('pointermove',e=>{
-  const r=t.getBoundingClientRect();
-  t.style.setProperty('--mx',(e.clientX-r.left)+'px');
-  t.style.setProperty('--my',(e.clientY-r.top)+'px');
-}));
+if(matchMedia('(hover:hover)').matches){
+  $$('.tile').forEach(t=>t.addEventListener('pointermove',e=>{
+    const r=t.getBoundingClientRect();
+    t.style.setProperty('--mx',(e.clientX-r.left)+'px');
+    t.style.setProperty('--my',(e.clientY-r.top)+'px');
+  }));
+}
 
 $$('.bars i').forEach((b,i)=>b.style.setProperty('--k',i));
 
@@ -286,6 +288,7 @@ const stk=$('stk');
 const hd=$('hd'),heroL=$('heroL'),box=$('box'),sp=$$('[data-sp]'),rows=$$('.mq__row');
 rows.forEach(r=>r.innerHTML+=r.innerHTML);
 let ly=scrollY,v=0,pos=0,mqOn=true;
+let mobileMotion=matchMedia('(max-width:520px)').matches;
 const hint=$('hint');
 new IntersectionObserver(e=>{mqOn=e[0].isIntersecting;}).observe(document.querySelector('.mq'));
 
@@ -302,12 +305,14 @@ function tick(){
     }
     heroL.style.opacity=clamp(1-y/(vh*.75));
     heroL.style.translate=`0 ${y*.1}px`;
-    if(mqOn)pos+=.6+v*.15;
-    const sk=clamp(v*-.35,-9,9);
-    if(mqOn)rows.forEach((r,i)=>{
-      const h=r.scrollWidth/2,p=((pos%h)+h)%h;
-      r.style.transform=`translateX(${i?p-h:-p}px) skewX(${sk}deg)`;
-    });
+    if(mqOn&&!mobileMotion){
+      pos+=.6+v*.15;
+      const sk=clamp(v*-.35,-9,9);
+      rows.forEach((r,i)=>{
+        const h=r.scrollWidth/2,p=((pos%h)+h)%h;
+        r.style.transform=`translateX(${i?p-h:-p}px) skewX(${sk}deg)`;
+      });
+    }
   }
   const sr=sc.getBoundingClientRect(),n=Math.round(clamp((vh*.85-sr.top)/(vh*.55))*words.length);
   words.forEach((w,i)=>w.classList.toggle('on',i<n));
@@ -316,10 +321,17 @@ function tick(){
     box.style.scale=.88+.12*q;
     box.style.borderRadius=(80-44*q)+'px';
   }
-  if(!R)requestAnimationFrame(tick);
+  if(!R&&!mobileMotion)requestAnimationFrame(tick);
 }
 tick();
-if(R)addEventListener('scroll',tick,{passive:true});
+addEventListener('scroll',()=>{if(R||mobileMotion)tick();},{passive:true});
+addEventListener('resize',()=>{
+  const next=matchMedia('(max-width:520px)').matches;
+  if(next===mobileMotion)return;
+  mobileMotion=next;
+  if(!R&&!mobileMotion)requestAnimationFrame(tick);
+  else tick();
+},{passive:true});
 
 const pn=document.querySelector('.panel'),mk=document.querySelector('.mock');
 if(!R&&matchMedia('(hover:hover)').matches){
