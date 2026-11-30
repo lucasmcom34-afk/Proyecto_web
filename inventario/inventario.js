@@ -5,6 +5,7 @@ const formSumarStock = document.getElementById("formSumarStock");
 const productoSumarStock = document.getElementById("productoSumarStock");
 const cantidadSumarStock = document.getElementById("cantidadSumarStock");
 const mensajeSumarStock = document.getElementById("mensajeSumarStock");
+const avisoBajoStock = document.getElementById("avisoBajoStock");
 let productoSeleccionadoStock = null;
 const formatoMoneda = new Intl.NumberFormat("es-AR", {
 	style: "currency",
@@ -32,10 +33,42 @@ function crearDato(etiqueta, valor, clase = "") {
 	return dato;
 }
 
+function obtenerConfiguracionAlertaStock() {
+	const activa = localStorage.getItem("alertasBajoStock") === "true";
+	const umbralGuardado = Number(localStorage.getItem("umbralBajoStock"));
+	const umbral = Number.isInteger(umbralGuardado) && umbralGuardado >= 1
+		? umbralGuardado
+		: 5;
+	return { activa, umbral };
+}
+
 function renderizarProductos() {
 	const productos = obtenerProductos();
+	const configuracionStock = obtenerConfiguracionAlertaStock();
+	const productosOrdenados = [...productos].sort((productoA, productoB) => {
+		if (!configuracionStock.activa) return 0;
+		const stockA = Number(productoA.stock) || 0;
+		const stockB = Number(productoB.stock) || 0;
+		const bajoA = stockA <= configuracionStock.umbral;
+		const bajoB = stockB <= configuracionStock.umbral;
+		if (bajoA !== bajoB) return bajoA ? -1 : 1;
+		if (bajoA && bajoB) return stockA - stockB;
+		return 0;
+	});
 	contenedorProductos.replaceChildren();
 	resumenStock.textContent = `${productos.length} ${productos.length === 1 ? "producto" : "productos"} registrados`;
+
+	if (avisoBajoStock) {
+		const cantidadBajoStock = configuracionStock.activa
+			? productos.filter((producto) =>
+				(Number(producto.stock) || 0) <= configuracionStock.umbral
+			).length
+			: 0;
+		avisoBajoStock.hidden = cantidadBajoStock === 0;
+		avisoBajoStock.textContent = cantidadBajoStock === 0
+			? ""
+			: `Alerta: hay ${cantidadBajoStock} ${cantidadBajoStock === 1 ? "producto" : "productos"} con stock bajo`;
+	}
 
 	if (productos.length === 0) {
 		const estadoVacio = document.createElement("p");
@@ -45,7 +78,7 @@ function renderizarProductos() {
 		return;
 	}
 
-	productos.forEach((producto) => {
+	productosOrdenados.forEach((producto) => {
 		const tarjeta = document.createElement("article");
 		tarjeta.className = "producto-card";
 		const etiqueta = document.createElement("p");
@@ -61,6 +94,16 @@ function renderizarProductos() {
 			crearDato("Precio", formatoMoneda.format(precio)),
 			crearDato("Disponible", `${stock} ${stock === 1 ? "unidad" : "unidades"}`, stock === 0 ? "stock-agotado" : "")
 		);
+		const configuracionStock = obtenerConfiguracionAlertaStock();
+		let alerta = null;
+		if (configuracionStock.activa && stock <= configuracionStock.umbral) {
+			alerta = document.createElement("p");
+			alerta.className = "alerta-bajo-stock";
+			alerta.setAttribute("role", "status");
+			alerta.textContent = stock === 0
+				? "Sin stock"
+				: `Bajo stock: quedan ${stock} ${stock === 1 ? "unidad" : "unidades"}`;
+		}
 		const acciones = document.createElement("div");
 		acciones.className = "producto-acciones";
 		const sumar = document.createElement("button");
@@ -79,7 +122,9 @@ function renderizarProductos() {
 		eliminar.textContent = "Eliminar producto";
 		eliminar.setAttribute("aria-label", `Eliminar ${producto.nombre || "producto"}`);
 		acciones.append(sumar, eliminar);
-		tarjeta.append(etiqueta, nombre, detalles, acciones);
+		tarjeta.append(etiqueta, nombre, detalles);
+		if (alerta) tarjeta.append(alerta);
+		tarjeta.append(acciones);
 		contenedorProductos.append(tarjeta);
 	});
 }
@@ -145,3 +190,4 @@ renderizarProductos();
 window.addEventListener("storage", (evento) => {
 	if (evento.key === "productos") renderizarProductos();
 });
+window.addEventListener("stockactualizado", renderizarProductos);

@@ -48,6 +48,81 @@
     cursor: pointer;
 }
 
+.ajuste-alertas-stock {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--titulos);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ajuste-umbral-stock {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 6rem;
+    align-items: center;
+    gap: 0.65rem 1rem;
+    max-height: 0;
+    margin-top: 0;
+    padding-top: 0;
+    overflow: hidden;
+    border-top: 1px solid transparent;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition:
+        max-height 0.28s ease,
+        margin-top 0.28s ease,
+        padding-top 0.28s ease,
+        border-color 0.28s ease,
+        opacity 0.22s ease,
+        transform 0.28s ease;
+}
+
+.ajuste-umbral-stock.abierto {
+    max-height: 8rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top-color: var(--borde);
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.ajuste-umbral-stock label {
+    color: var(--titulos);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.ajuste-umbral-stock input {
+    width: 100%;
+    padding: 0.55rem 0.65rem;
+    color: var(--titulos);
+    background: var(--fondo-control);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+    font: inherit;
+}
+
+.ajuste-umbral-stock input:focus-visible {
+    border-color: var(--cta);
+    outline: 2px solid rgba(244, 63, 94, 0.2);
+    outline-offset: 1px;
+}
+
+.ajuste-umbral-stock p {
+    grid-column: 1 / -1;
+    min-height: 1.2em;
+    margin: 0;
+    color: var(--texto);
+    font-size: 0.85rem;
+}
+
+.ajuste-umbral-stock .ayuda-umbral-stock {
+    min-height: 0;
+    color: var(--titulos);
+}
+
 .ajuste-fuente,
 .ajuste-tipo-grafico {
     display: flex;
@@ -141,7 +216,8 @@
     font-size: 0.85rem;
 }
 
-.ajuste-tema input {
+.ajuste-tema input,
+.ajuste-alertas-stock input {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -175,18 +251,21 @@
     transition: transform 0.2s, background-color 0.2s;
 }
 
-.ajuste-tema input:checked + .interruptor {
+.ajuste-tema input:checked + .interruptor,
+.ajuste-alertas-stock input:checked + .interruptor {
     color: #FFFFFF;
     background: var(--cta);
     border-color: var(--cta);
 }
 
-.ajuste-tema input:checked + .interruptor .interruptor-punto {
+.ajuste-tema input:checked + .interruptor .interruptor-punto,
+.ajuste-alertas-stock input:checked + .interruptor .interruptor-punto {
     background: #FFFFFF;
     transform: translateX(1.65rem);
 }
 
-.ajuste-tema input:focus-visible + .interruptor {
+.ajuste-tema input:focus-visible + .interruptor,
+.ajuste-alertas-stock input:focus-visible + .interruptor {
     outline: 2px solid var(--titulos);
     outline-offset: 3px;
 }

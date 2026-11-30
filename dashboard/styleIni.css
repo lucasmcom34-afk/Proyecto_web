@@ -156,6 +156,39 @@ main .encabezado-resumen p {
     font-size: 1.1rem;
 }
 
+.aviso-bajo-stock {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    max-width: 100%;
+    margin-bottom: 1rem;
+    padding: 0.65rem 1rem;
+    color: #713f12;
+    background: #fef3c7;
+    border: 2px solid #eab308;
+    border-radius: 999px;
+    box-shadow: 0 6px 16px rgba(234, 179, 8, 0.16);
+    font-size: 0.9rem;
+    font-weight: 800;
+    animation: balanceo-alerta-stock 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes balanceo-alerta-stock {
+    from {
+        transform: translateY(-2px);
+    }
+
+    to {
+        transform: translateY(2px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .aviso-bajo-stock {
+        animation: none;
+    }
+}
+
 /* ================= RENDIMIENTO MENSUAL ================= */
 #rendMensual {
     gap: 1rem;

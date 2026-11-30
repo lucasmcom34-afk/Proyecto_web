@@ -1,6 +1,11 @@
 const toggleModoOscuro = document.getElementById("toggleModoOscuro");
 const selectorTamanoFuente = document.getElementById("selectorTamanoFuente");
 const selectorTipoGrafico = document.getElementById("selectorTipoGrafico");
+const toggleAlertasBajoStock = document.getElementById("toggleAlertasBajoStock");
+const ajusteUmbralStock = document.getElementById("ajusteUmbralStock");
+const inputUmbralBajoStock = document.getElementById("inputUmbralBajoStock");
+const mensajeUmbralBajoStock = document.getElementById("mensajeUmbralBajoStock");
+const ayudaUmbralBajoStock = document.getElementById("ayudaUmbralBajoStock");
 const tamanosFuente = ["12px", "16px", "20px"];
 const tiposGrafico = ["bar", "pie"];
 const tamanoGuardado = localStorage.getItem("tamanoFuente");
@@ -21,6 +26,28 @@ toggleModoOscuro.checked = document.documentElement.classList.contains("oscuro")
 selectorTamanoFuente.value = tamanoInicial;
 selectorTipoGrafico.value = tipoGraficoInicial;
 inputCambioNombre.value = localStorage.getItem(claveNombrePreferido) || nombreBase;
+
+const alertasBajoStockGuardadas = localStorage.getItem("alertasBajoStock");
+toggleAlertasBajoStock.checked = alertasBajoStockGuardadas === "true";
+ajusteUmbralStock.classList.toggle("abierto", toggleAlertasBajoStock.checked);
+ajusteUmbralStock.setAttribute("aria-hidden", String(!toggleAlertasBajoStock.checked));
+
+const umbralGuardado = Number(localStorage.getItem("umbralBajoStock"));
+inputUmbralBajoStock.value = Number.isInteger(umbralGuardado) && umbralGuardado >= 1
+    ? String(umbralGuardado)
+    : "5";
+
+function actualizarAyudaUmbralStock() {
+    const umbral = Number(inputUmbralBajoStock.value);
+    if (!Number.isInteger(umbral) || umbral < 1) {
+        ayudaUmbralBajoStock.textContent = "La alerta se mostrará cuando haya un producto con la cantidad indicada de unidades o menos.";
+        return;
+    }
+
+    ayudaUmbralBajoStock.textContent = `La alerta se mostrará cuando haya un producto con ${umbral} ${umbral === 1 ? "unidad" : "unidades"} o menos.`;
+}
+
+actualizarAyudaUmbralStock();
 
 function actualizarEstadoCambioNombre() {
     const ultimoCambioGuardado = localStorage.getItem(claveUltimoCambioNombre);
@@ -69,6 +96,35 @@ selectorTipoGrafico.addEventListener("change", () => {
     }
 
     localStorage.setItem("tipoGrafico", tipoGrafico);
+});
+
+toggleAlertasBajoStock.addEventListener("change", () => {
+    const activadas = toggleAlertasBajoStock.checked;
+    ajusteUmbralStock.classList.toggle("abierto", activadas);
+    ajusteUmbralStock.setAttribute("aria-hidden", String(!activadas));
+    localStorage.setItem("alertasBajoStock", String(activadas));
+    mensajeUmbralBajoStock.textContent = activadas
+        ? "Las alertas de bajo stock están activadas."
+        : "";
+});
+
+inputUmbralBajoStock.addEventListener("change", () => {
+    const umbral = Number(inputUmbralBajoStock.value);
+    if (!Number.isInteger(umbral) || umbral < 1) {
+        inputUmbralBajoStock.setCustomValidity("Ingresá una cantidad entera mayor que cero.");
+        inputUmbralBajoStock.reportValidity();
+        mensajeUmbralBajoStock.textContent = "";
+        return;
+    }
+
+    inputUmbralBajoStock.setCustomValidity("");
+    localStorage.setItem("umbralBajoStock", String(umbral));
+    mensajeUmbralBajoStock.textContent = `Se notificará cuando haya ${umbral} ${umbral === 1 ? "unidad" : "unidades"} o menos.`;
+});
+
+inputUmbralBajoStock.addEventListener("input", () => {
+    inputUmbralBajoStock.setCustomValidity("");
+    actualizarAyudaUmbralStock();
 });
 
 formCambioNombre.addEventListener("submit", (evento) => {

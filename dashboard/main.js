@@ -389,6 +389,33 @@ function actualizarResumen() {
 
 	actualizarActividadReciente(ventas, gastos);
 	renderizarGraficoRendimiento(ventas, gastos, ahora);
+	renderizarAlertaBajoStock();
+}
+
+function renderizarAlertaBajoStock() {
+	const contenedor = document.getElementById("aviso");
+	if (!contenedor) return;
+
+	contenedor.replaceChildren();
+	if (localStorage.getItem("alertasBajoStock") !== "true") return;
+
+	const umbralGuardado = Number(localStorage.getItem("umbralBajoStock"));
+	const umbral = Number.isInteger(umbralGuardado) && umbralGuardado >= 1
+		? umbralGuardado
+		: 5;
+	const productos = obtenerRegistros(claves.productos);
+	const productosConBajoStock = productos.filter((producto) =>
+		(Number(producto.stock) || 0) <= umbral
+	);
+
+	if (productosConBajoStock.length === 0) return;
+
+	const alerta = document.createElement("aside");
+	alerta.className = "aviso-bajo-stock";
+	alerta.setAttribute("role", "alert");
+	alerta.setAttribute("aria-live", "assertive");
+	alerta.textContent = `⚠️ Alerta: hay ${productosConBajoStock.length} ${productosConBajoStock.length === 1 ? "producto" : "productos"} con stock bajo - Ve a inventario para conocer más detalles`;
+	contenedor.append(alerta);
 }
 
 function actualizarActividadReciente(ventas, gastos) {
@@ -547,6 +574,7 @@ listaStock.addEventListener("click", (evento) => {
 
 	producto.stock += boton.dataset.stockAction === "sumar" ? cantidad : -cantidad;
 	guardarRegistros(claves.productos, productos);
+	window.dispatchEvent(new CustomEvent("stockactualizado"));
 	document.getElementById("mensajeStock").textContent = "Stock actualizado.";
 	actualizarListaStock();
 });
@@ -582,6 +610,7 @@ document.getElementById("formProducto").addEventListener("submit", (evento) => {
 		stock: Number(datos.get("stock"))
 	});
 	guardarRegistros(claves.productos, productos);
+	window.dispatchEvent(new CustomEvent("stockactualizado"));
 	formulario.reset();
 	document.getElementById("mensajeProducto").textContent = "Producto agregado al inventario.";
 	document.getElementById("mensajeStock").textContent = "";
@@ -605,6 +634,7 @@ document.getElementById("formVenta").addEventListener("submit", (evento) => {
 
 	producto.stock -= cantidad;
 	guardarRegistros(claves.productos, productos);
+	window.dispatchEvent(new CustomEvent("stockactualizado"));
 	const ventas = obtenerRegistros(claves.ventas);
 	ventas.push({
 		id: crypto.randomUUID(),

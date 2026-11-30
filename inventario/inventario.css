@@ -76,6 +76,22 @@
     margin-top: 1.5rem;
 }
 
+.aviso-bajo-stock-inventario {
+    width: 100%;
+    margin-top: 0.65rem;
+    box-sizing: border-box;
+    padding: 0.85rem 1rem;
+    color: #713f12;
+    background: #fef3c7;
+    border: 2px solid #eab308;
+    border-radius: 10px;
+    font-weight: 800;
+}
+
+.aviso-bajo-stock-inventario[hidden] {
+    display: none;
+}
+
 .producto-card {
     display: flex;
     flex-direction: column;
@@ -180,6 +196,17 @@
 
 .stock-agotado {
     color: #ff9a9a;
+}
+
+.alerta-bajo-stock {
+    margin: 0.75rem 0 0;
+    padding: 0.55rem 0.65rem;
+    color: #713f12;
+    background: #fef3c7;
+    border: 2px solid #eab308;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 700;
 }
 
 .estado-vacio {

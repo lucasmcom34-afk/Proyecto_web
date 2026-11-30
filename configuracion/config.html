@@ -25,6 +25,21 @@
                 </label>
             </div>
             <div class="subcategoria-preferencia">
+                <label class="ajuste-alertas-stock" for="toggleAlertasBajoStock">
+                    <span>¿Mostrar alertas de bajo stock?</span>
+                    <input id="toggleAlertasBajoStock" type="checkbox" role="switch" aria-label="¿Mostrar alertas de bajo stock?">
+                    <span class="interruptor" aria-hidden="true">
+                        <span class="interruptor-punto"></span>
+                    </span>
+                </label>
+                <div id="ajusteUmbralStock" class="ajuste-umbral-stock" aria-hidden="true">
+                    <label for="inputUmbralBajoStock">¿A cuántas unidades desea que se le notifique?</label>
+                    <input id="inputUmbralBajoStock" type="number" min="1" step="1" value="5" required>
+                    <p id="ayudaUmbralBajoStock" class="ayuda-umbral-stock"></p>
+                    <p id="mensajeUmbralBajoStock" role="status"></p>
+                </div>
+            </div>
+            <div class="subcategoria-preferencia">
                 <label class="ajuste-fuente" for="selectorTamanoFuente">
                     <span>Tamaño de fuente</span>
                     <select id="selectorTamanoFuente">
