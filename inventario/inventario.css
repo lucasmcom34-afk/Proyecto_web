@@ -87,8 +87,59 @@
 }
 
 .producto-card .boton-eliminar {
-    align-self: flex-end;
     margin-top: 1rem;
+}
+
+.producto-acciones {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.producto-acciones .boton-eliminar {
+    margin-top: 0;
+}
+
+.boton-sumar-stock {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.35rem;
+    height: 2.35rem;
+    padding: 0;
+    color: white;
+    background: var(--cta);
+    border: 1px solid var(--cta);
+    border-radius: 6px;
+    font-size: 1.35rem;
+    line-height: 1;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.boton-sumar-stock:hover {
+    background: var(--cta-hover);
+    border-color: var(--cta-hover);
+}
+
+.boton-sumar-stock span {
+    display: block;
+    line-height: 1;
+    position: relative;
+    top: -3px;
+}
+
+.boton-sumar-stock:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.producto-sumar-stock {
+    margin: 0;
+    color: var(--texto);
+    font-weight: 700;
 }
 
 .producto-etiqueta {

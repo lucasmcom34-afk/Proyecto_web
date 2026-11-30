@@ -127,13 +127,6 @@ const sumarEnPeriodo = (registros, periodo, propiedad) => registros
 		const monto = Number(registro[propiedad]);
 		return total + (Number.isFinite(monto) ? monto : 0);
 	}, 0);
-const transaccionesPrueba = [
-	{ fecha: "2026-11-06", tipo: "Venta", detalle: "Café molido · 2 un.", monto: 8400 },
-	{ fecha: "2026-11-05", tipo: "Gasto", detalle: "Compra de insumos", monto: 3200 },
-	{ fecha: "2026-11-04", tipo: "Venta", detalle: "Taza térmica · 1 un.", monto: 6500 },
-	{ fecha: "2026-11-03", tipo: "Gasto", detalle: "Servicio de internet", monto: 1800 },
-	{ fecha: "2026-11-02", tipo: "Venta", detalle: "Té en hebras · 3 un.", monto: 5700 }
-];
 const dialogos = {
 	venta: document.getElementById("modalVenta"),
 	producto: document.getElementById("modalProducto"),
@@ -414,11 +407,21 @@ function actualizarActividadReciente(ventas, gastos) {
 			monto: Number(gasto.monto) || 0
 		}))
 	].sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
-	const movimientosAMostrar = movimientos.length > 0 ? movimientos : transaccionesPrueba;
 
 	filasRecientes.replaceChildren();
 
-	movimientosAMostrar.slice(0, 10).forEach((movimiento) => {
+	if (movimientos.length === 0) {
+		const fila = document.createElement("tr");
+		const vacio = document.createElement("td");
+		vacio.className = "sin-actividad";
+		vacio.colSpan = 4;
+		vacio.textContent = "Todavía no hay movimientos registrados.";
+		fila.append(vacio);
+		filasRecientes.append(fila);
+		return;
+	}
+
+	movimientos.slice(0, 10).forEach((movimiento) => {
 		const fila = document.createElement("tr");
 		const fecha = document.createElement("td");
 		const tipo = document.createElement("td");
@@ -643,6 +646,11 @@ document.getElementById("formGasto").addEventListener("submit", (evento) => {
 
 document.querySelectorAll('input[type="date"][name="fecha"]').forEach((fecha) => {
 	fecha.value = obtenerFechaLocal();
+});
+window.addEventListener("storage", (evento) => {
+	if (evento.key === claves.ventas || evento.key === claves.gastos || evento.key === claves.productos) {
+		actualizarResumen();
+	}
 });
 if (document.getElementById("periodoActual")) {
 	actualizarResumen();

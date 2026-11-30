@@ -1,5 +1,11 @@
 const contenedorProductos = document.getElementById("contenedor");
 const resumenStock = document.getElementById("resumenStock");
+const modalSumarStock = document.getElementById("modalSumarStock");
+const formSumarStock = document.getElementById("formSumarStock");
+const productoSumarStock = document.getElementById("productoSumarStock");
+const cantidadSumarStock = document.getElementById("cantidadSumarStock");
+const mensajeSumarStock = document.getElementById("mensajeSumarStock");
+let productoSeleccionadoStock = null;
 const formatoMoneda = new Intl.NumberFormat("es-AR", {
 	style: "currency",
 	currency: "ARS"
@@ -55,18 +61,44 @@ function renderizarProductos() {
 			crearDato("Precio", formatoMoneda.format(precio)),
 			crearDato("Disponible", `${stock} ${stock === 1 ? "unidad" : "unidades"}`, stock === 0 ? "stock-agotado" : "")
 		);
+		const acciones = document.createElement("div");
+		acciones.className = "producto-acciones";
+		const sumar = document.createElement("button");
+		sumar.type = "button";
+		sumar.className = "boton-sumar-stock";
+		sumar.dataset.addStock = producto.id;
+		const signoMas = document.createElement("span");
+		signoMas.textContent = "+";
+		sumar.append(signoMas);
+		sumar.title = `Sumar stock a ${producto.nombre || "producto"}`;
+		sumar.setAttribute("aria-label", `Sumar stock a ${producto.nombre || "producto"}`);
 		const eliminar = document.createElement("button");
 		eliminar.type = "button";
 		eliminar.className = "boton-eliminar";
 		eliminar.dataset.deleteProduct = producto.id;
 		eliminar.textContent = "Eliminar producto";
 		eliminar.setAttribute("aria-label", `Eliminar ${producto.nombre || "producto"}`);
-		tarjeta.append(etiqueta, nombre, detalles, eliminar);
+		acciones.append(sumar, eliminar);
+		tarjeta.append(etiqueta, nombre, detalles, acciones);
 		contenedorProductos.append(tarjeta);
 	});
 }
 
 contenedorProductos.addEventListener("click", (evento) => {
+	const botonSumar = evento.target.closest("button[data-add-stock]");
+	if (botonSumar) {
+		const producto = obtenerProductos().find((item) => item.id === botonSumar.dataset.addStock);
+		if (!producto) return;
+
+		productoSeleccionadoStock = producto.id;
+		productoSumarStock.textContent = producto.nombre || "Producto sin nombre";
+		cantidadSumarStock.value = "1";
+		mensajeSumarStock.textContent = "";
+		modalSumarStock.showModal();
+		cantidadSumarStock.focus();
+		return;
+	}
+
 	const boton = evento.target.closest("button[data-delete-product]");
 	if (!boton) return;
 
@@ -77,6 +109,36 @@ contenedorProductos.addEventListener("click", (evento) => {
 		.filter((item) => item.id !== boton.dataset.deleteProduct);
 	localStorage.setItem("productos", JSON.stringify(productosActualizados));
 	renderizarProductos();
+});
+
+formSumarStock.addEventListener("submit", (evento) => {
+	evento.preventDefault();
+	const cantidad = Number(cantidadSumarStock.value);
+
+	if (!Number.isInteger(cantidad) || cantidad <= 0) {
+		mensajeSumarStock.textContent = "La cantidad debe ser un número entero mayor que cero.";
+		cantidadSumarStock.setCustomValidity("Ingresá una cantidad mayor que cero.");
+		return;
+	}
+
+	cantidadSumarStock.setCustomValidity("");
+	const productos = obtenerProductos();
+	const producto = productos.find((item) => item.id === productoSeleccionadoStock);
+	if (!producto) {
+		mensajeSumarStock.textContent = "No se encontró el producto.";
+		return;
+	}
+
+	producto.stock = (Number(producto.stock) || 0) + cantidad;
+	localStorage.setItem("productos", JSON.stringify(productos));
+	modalSumarStock.close();
+	renderizarProductos();
+});
+
+cantidadSumarStock.addEventListener("input", () => cantidadSumarStock.setCustomValidity(""));
+
+modalSumarStock.addEventListener("click", (evento) => {
+	if (evento.target === modalSumarStock) modalSumarStock.close();
 });
 
 renderizarProductos();

@@ -71,6 +71,26 @@
         <div id="contenedor" aria-live="polite"></div>
     </section>
 
+    <dialog class="modal" id="modalSumarStock" aria-labelledby="tituloSumarStock">
+        <form id="formSumarStock" class="formulario-modal" novalidate>
+            <div class="encabezado-modal">
+                <div>
+                    <p class="sobrelinea">INVENTARIO</p>
+                    <h2 id="tituloSumarStock">Sumar stock</h2>
+                </div>
+                <button class="cerrar-modal" type="button" data-close aria-label="Cerrar">&times;</button>
+            </div>
+            <p id="productoSumarStock" class="producto-sumar-stock"></p>
+            <label for="cantidadSumarStock">Cantidad a agregar</label>
+            <input id="cantidadSumarStock" name="cantidad" type="number" min="1" step="1" value="1" required>
+            <p class="mensaje-formulario" id="mensajeSumarStock" role="status"></p>
+            <div class="acciones-modal">
+                <button class="boton-secundario" type="button" data-close>Cancelar</button>
+                <button class="boton-principal" type="submit">Agregar stock</button>
+            </div>
+        </form>
+    </dialog>
+
     <dialog class="modal" id="modalVenta" aria-labelledby="tituloVenta">
         <form id="formVenta" class="formulario-modal">
             <div class="encabezado-modal">
